@@ -403,6 +403,14 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
 @media(min-width:960px){
   h1{font-size:clamp(46px,7vw,88px)}
 }
+/* — Bouton flottant « Revenir au début » —
+   Apparaît en fondu après 600 px de scroll, reste en bas à droite
+   pendant le défilement, se masque revenu en haut. */
+#back-to-top{position:fixed;right:clamp(16px,4vw,32px);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;display:grid;place-items:center;width:56px;height:56px;padding:0;border:1px solid rgba(20,26,0,.35);border-radius:50%;background:var(--volt);color:var(--on-volt);cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(216,255,62,.25),0 8px 28px rgba(216,255,62,.28);opacity:0;visibility:hidden;transform:translateY(16px) scale(.92);pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s linear .35s,background .2s}
+#back-to-top.visible{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,background .2s}
+#back-to-top:hover{background:#e6ff70;transform:translateY(-3px)}
+#back-to-top:active{transform:scale(.94)}
+#back-to-top svg{width:24px;height:24px;display:block}
 </style>
 </head>
 <body>
@@ -602,6 +610,8 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
   <p>© 2027 Jean Sebastien Calixte — Technicien électricien &amp; développeur web. <a href="https://github.com/lkii2023" target="_blank" rel="noopener">github.com/lkii2023</a></p>
 </div></footer>
 
+<button id="back-to-top" type="button" aria-label="Revenir au début" title="Revenir au début"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5.5 11.5 6.5-6.5 6.5 6.5"/></svg></button>
+
 <script>
 (function(){
   document.documentElement.classList.add('js');
@@ -690,6 +700,7 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
 
   // Barre de progression de lecture + parallaxe douce de l'image hero (desktop)
   var progress=document.getElementById('progress');
+  var backToTop=document.getElementById('back-to-top');
   var figure=document.querySelector('.hero-figure');
   var ticking=false;
   function onScroll(){
@@ -697,6 +708,7 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     requestAnimationFrame(function(){
       var max=document.documentElement.scrollHeight-window.innerHeight;
       if(progress)progress.style.transform='scaleX('+(max>0?Math.min(window.scrollY/max,1):0)+')';
+      if(backToTop)backToTop.classList.toggle('visible',window.scrollY>600);
       if(figure&&!reduced&&!document.body.classList.contains('anim-off')){
         var r=figure.getBoundingClientRect();
         if(r.bottom>0&&r.top<window.innerHeight){
@@ -784,6 +796,12 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     toggle.setAttribute('aria-pressed',String(!off));
     toggle.textContent=off?'Animations : non':'✦ Animations : oui';
     if(!off)replayHero();
+  });
+
+  // Bouton « Revenir au début » : défilement doux, instantané si les
+  // animations sont coupées via le bouton Animations.
+  if(backToTop)backToTop.addEventListener('click',function(){
+    window.scrollTo({top:0,behavior:document.body.classList.contains('anim-off')?'instant':'smooth'});
   });
 
   // Réseau de nœuds animé dans le hero : circuit, code, connexion.
