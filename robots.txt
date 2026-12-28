@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lkii2023.github.io/lkii2023-portfolio/sitemap.xml
