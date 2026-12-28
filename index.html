@@ -405,12 +405,24 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
 }
 /* — Bouton flottant « Revenir au début » —
    Apparaît en fondu après 600 px de scroll, reste en bas à droite
-   pendant le défilement, se masque revenu en haut. */
-#back-to-top{position:fixed;right:clamp(16px,4vw,32px);bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;display:grid;place-items:center;width:56px;height:56px;padding:0;border:1px solid rgba(20,26,0,.35);border-radius:50%;background:var(--volt);color:var(--on-volt);cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(216,255,62,.25),0 8px 28px rgba(216,255,62,.28);opacity:0;visibility:hidden;transform:translateY(16px) scale(.92);pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s linear .35s,background .2s}
-#back-to-top.visible{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,background .2s}
-#back-to-top:hover{background:#e6ff70;transform:translateY(-3px)}
-#back-to-top:active{transform:scale(.94)}
-#back-to-top svg{width:24px;height:24px;display:block}
+   pendant le défilement, se masque revenu en haut.
+   Tactile iPhone : cercle de 64 px, zone de touche élargie à 92 px
+   par le pseudo-élément, dégagé des bords et de la zone de geste iOS
+   (24 px à droite, 28 px en bas, safe-areas incluses), au-dessus de
+   tout (progression z-100, navigation z-50 ; les seuls autres calques
+   fixes — #progress, #cursor-glow — sont en pointer-events:none, donc
+   rien d'invisible ne le recouvre). Le survol est réservé aux pointeurs
+   fins : sur tactile, un :hover qui déplace le bouton au premier
+   toucher peut faire rater le tap et obliger à s'y reprendre. */
+#back-to-top{position:fixed;right:calc(clamp(24px,4vw,32px) + env(safe-area-inset-right,0px));bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:200;display:grid;place-items:center;width:64px;height:64px;padding:0;border:1px solid rgba(20,26,0,.35);border-radius:50%;background:var(--volt);color:var(--on-volt);cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(216,255,62,.25),0 8px 28px rgba(216,255,62,.28);opacity:0;visibility:hidden;transform:translateY(16px) scale(.92);pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s linear .35s,background .12s,box-shadow .12s}
+#back-to-top::before{content:"";position:absolute;inset:-14px;border-radius:50%}
+#back-to-top.visible{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1),visibility 0s,background .12s,box-shadow .12s}
+@media (hover:hover) and (pointer:fine){
+  #back-to-top:hover{background:#e6ff70;transform:translateY(-3px)}
+}
+/* Retour immédiat et marqué dès que le doigt touche, sans attendre le relâchement */
+#back-to-top:active{background:#ffffff;transform:scale(.9);box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 6px rgba(216,255,62,.45),0 0 34px rgba(216,255,62,.75);transition:transform .06s ease,background .06s,box-shadow .06s}
+#back-to-top svg{width:27px;height:27px;display:block;pointer-events:none}
 </style>
 </head>
 <body>
