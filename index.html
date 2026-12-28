@@ -378,6 +378,31 @@ body.anim-off .reveal{opacity:1!important;transform:none!important}
 body.anim-off #hero-canvas{display:none}
 body.anim-off h1 .volt,body.anim-off h2 .volt{background:none;color:var(--volt);-webkit-text-fill-color:var(--volt)}
 body.anim-off .nina h2 .volt{color:transparent;-webkit-text-fill-color:transparent}
+/* — Titres : taille fluide qui tient toujours dans son cadre —
+   Le minimum fixe de 38 px empêchait « UTILISATEURS » (Archivo élargi,
+   capitales) de rétrécir sur téléphone : il débordait de la carte claire.
+   Chaque titre suit maintenant la largeur d'écran en vw, avec un plancher
+   bas, et la colonne de titre ne peut plus pousser la grille. */
+h1{font-size:clamp(34px,10.4vw,64px)}
+h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text-wrap:balance}
+.nina h2{font-size:clamp(25px,7.9vw,34px)}
+.contact h2{font-size:clamp(30px,9.2vw,92px)}
+.sec-head>*,.hero-grid>*{min-width:0}
+@media(max-width:720px){
+  /* Marges internes de la carte claire resserrées sur mobile :
+     le titre garde une vraie respiration sans toucher les bords. */
+  .nina{padding:30px 24px}
+  h1,h2{font-stretch:104%}
+}
+@media(min-width:900px){
+  /* En deux colonnes, le titre vit dans ~59 % de la largeur :
+     sa taille suit cette colonne, pas tout l'écran. */
+  h2{font-size:clamp(40px,5.4vw,68px)}
+  .nina h2{font-size:clamp(34px,5.1vw,62px)}
+}
+@media(min-width:960px){
+  h1{font-size:clamp(46px,7vw,88px)}
+}
 </style>
 </head>
 <body>
@@ -506,7 +531,7 @@ body.anim-off .nina h2 .volt{color:transparent;-webkit-text-fill-color:transpare
   <div class="nina reveal">
     <div class="sec-head" style="margin-bottom:clamp(36px,5vw,56px)">
       <div><p class="sec-index">03 — Expertise</p>
-      <h2 id="connexion-titre">Connexion &amp;<br>comptes <span class="volt">utilisateurs</span></h2></div>
+      <h2 id="connexion-titre">Connexion &amp;<br>comptes<br><span class="volt">utilisateurs</span></h2></div>
       <p class="sub">C'est l'aspect que je maîtrise le mieux côté front-end : <strong>faire entrer l'utilisateur, garder sa session, gérer son compte</strong>. Deux projets le prouvent en conditions réelles — une application bancaire et un portfolio avec administration.</p>
     </div>
 
