@@ -423,6 +423,68 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
 /* Retour immédiat et marqué dès que le doigt touche, sans attendre le relâchement */
 #back-to-top:active{background:#ffffff;transform:scale(.9);box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 6px rgba(216,255,62,.45),0 0 34px rgba(216,255,62,.75);transition:transform .06s ease,background .06s,box-shadow .06s}
 #back-to-top svg{width:27px;height:27px;display:block;pointer-events:none}
+
+/* — Compteurs qui roulent (façon NumberFlow) et animations affinées —
+   Chaque chiffre vit dans sa propre colonne : la bande défile comme un
+   odomètre mécanique, les unités tournent plus que les dizaines, et
+   l'arrivée se fait sur une courbe expo douce. Le HTML garde la valeur
+   finale : sans JavaScript, les chiffres restent lisibles tels quels. */
+:root{
+  --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  --ease-out-soft:cubic-bezier(.22,.61,.21,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-spring-soft:cubic-bezier(.22,1.36,.36,1);
+}
+/* Spécificité renforcée : .stat span / .gauge span (libellés en 13,5 px)
+   ne doivent pas écraser les chiffres internes du compteur. */
+.stat b .count,.gauge b .count{display:inline-block;font-size:inherit;color:inherit;margin:0;max-width:none;font-variant-numeric:tabular-nums}
+.count .roll{display:inline-flex;height:1em;overflow:hidden;vertical-align:-.07em;line-height:1;font-size:inherit;color:inherit;margin:0;max-width:none}
+.count .roll-col{display:block;width:.62em;height:1em;overflow:hidden;font-size:inherit;color:inherit;margin:0;max-width:none}
+.count .roll-strip{display:flex;flex-direction:column;will-change:transform;font-size:inherit;color:inherit;margin:0;max-width:none}
+.count .roll-strip>span{display:block;height:1em;line-height:1;text-align:center;font-size:inherit;color:inherit;margin:0;max-width:none}
+.roll.rolling .roll-strip{filter:blur(.55px)}
+body.anim-off .roll-strip{filter:none!important}
+.stat b .count.done~i{display:inline-block;animation:dotPop .55s var(--ease-spring) both}
+@keyframes dotPop{0%{transform:scale(1)}45%{transform:scale(1.9)}100%{transform:scale(1)}}
+
+/* Courbes réglées façon Bézier Easing / Motion : plus aucun easing
+   par défaut sur les transitions qui comptent. */
+.js .reveal{transition:opacity .7s var(--ease-out-soft),transform .95s var(--ease-out-expo)}
+.nav-in a.link{transition:background .25s var(--ease-out-soft),color .25s var(--ease-out-soft),transform .45s var(--ease-spring)}
+.nav-in a.link::after{transition:transform .45s var(--ease-out-expo)}
+.nav-in a.link:active{transform:scale(.94)}
+.logo{transition:transform .45s var(--ease-spring)}
+.logo:active{transform:scale(.96)}
+.btn{transition:transform .5s var(--ease-spring),background .25s var(--ease-out-soft),color .25s var(--ease-out-soft),border-color .25s var(--ease-out-soft),box-shadow .35s var(--ease-out-soft)}
+.btn:hover{transform:translateY(-2px) scale(1.015)}
+.btn:active{transform:scale(.96);transition-duration:.12s}
+.btn .btn-arrow{transition:transform .45s var(--ease-spring)}
+.filter{transition:background .25s var(--ease-out-soft),color .25s var(--ease-out-soft),border-color .25s var(--ease-out-soft),transform .5s var(--ease-spring),box-shadow .35s var(--ease-out-soft)}
+.filter:hover{transform:translateY(-2px)}
+.filter:active{transform:scale(.93);transition-duration:.12s}
+.anim-toggle{transition:background .25s var(--ease-out-soft),color .25s var(--ease-out-soft),border-color .25s var(--ease-out-soft),transform .5s var(--ease-spring)}
+.anim-toggle:hover{transform:translateY(-2px)}
+.anim-toggle:active{transform:scale(.93);transition-duration:.12s}
+.project{transition:transform .6s var(--ease-spring-soft),border-color .35s var(--ease-out-soft),box-shadow .45s var(--ease-out-soft)}
+.project:hover{box-shadow:0 24px 48px rgba(0,0,0,.38)}
+.project.reveal.in:active{transform:translateY(-2px) scale(.985);transition-duration:.14s}
+.thumb .art{transition:transform .8s var(--ease-out-expo)}
+.project a.more .arr{transition:background .25s var(--ease-out-soft),color .25s var(--ease-out-soft),border-color .25s var(--ease-out-soft),transform .5s var(--ease-spring)}
+.project a.more:hover .arr{transform:translate(2px,-2px) rotate(8deg)}
+.project a.more:active .arr{transform:scale(.88)}
+.tag{transition:transform .45s var(--ease-spring),border-color .25s var(--ease-out-soft),color .25s var(--ease-out-soft)}
+.tag:hover{transform:translateY(-2px);border-color:rgba(216,255,62,.6);color:var(--text)}
+.nina .tag:hover{color:#c3ccd7}
+.row{transition:background .45s var(--ease-out-soft)}
+.row .num{transition:color .35s var(--ease-out-soft),-webkit-text-stroke-color .35s var(--ease-out-soft)}
+.gauge{transition:transform .55s var(--ease-spring-soft),box-shadow .4s var(--ease-out-soft)}
+.gauge:active{transform:scale(.97);transition-duration:.14s}
+.check li{transition:transform .5s var(--ease-spring-soft),box-shadow .4s var(--ease-out-soft)}
+.check li:active{transform:translateX(6px) scale(.99);transition-duration:.14s}
+.bar i{transition:width 1.3s var(--ease-out-expo)}
+#back-to-top{transition:opacity .35s var(--ease-out-soft),transform .55s var(--ease-spring),visibility 0s linear .35s,background .12s,box-shadow .12s}
+#back-to-top.visible{transition:opacity .35s var(--ease-out-soft),transform .55s var(--ease-spring),visibility 0s,background .12s,box-shadow .12s}
+@keyframes cardPop{0%{opacity:0;transform:translateY(26px) scale(.955)}62%{opacity:1;transform:translateY(-3px) scale(1.008)}100%{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -556,10 +618,10 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     </div>
 
     <div class="gauges" aria-label="Compétences connexion démontrées dans les projets">
-      <div class="gauge reveal"><b>01</b><span>Connexion sécurisée — ArgentBank</span></div>
-      <div class="gauge reveal"><b>02</b><span>API d'authentification — appels et réponses gérés côté front</span></div>
-      <div class="gauge reveal"><b>03</b><span>Session et profil — état global Redux</span></div>
-      <div class="gauge reveal"><b>04</b><span>Administration — connexion admin et upload, Sophie Bluel</span></div>
+      <div class="gauge reveal"><b><span class="count" data-count="1" data-pad="2">01</span></b><span>Connexion sécurisée — ArgentBank</span></div>
+      <div class="gauge reveal"><b><span class="count" data-count="2" data-pad="2">02</span></b><span>API d'authentification — appels et réponses gérés côté front</span></div>
+      <div class="gauge reveal"><b><span class="count" data-count="3" data-pad="2">03</span></b><span>Session et profil — état global Redux</span></div>
+      <div class="gauge reveal"><b><span class="count" data-count="4" data-pad="2">04</span></b><span>Administration — connexion admin et upload, Sophie Bluel</span></div>
     </div>
 
     <div class="nina-cols">
@@ -686,28 +748,90 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
   }
 
-  // Compteurs animés (valeur finale déjà dans le HTML si JS absent)
-  function animateCount(el){
+  // Compteurs qui roulent, façon NumberFlow : chaque chiffre défile dans
+  // sa colonne comme un odomètre, les unités tournent plus que les
+  // dizaines, arrivée en courbe expo douce. La valeur finale reste dans
+  // le HTML (lisible sans JS) et en aria-label pour les lecteurs d'écran.
+  var counters=[];
+  function buildCounter(el){
     var target=parseInt(el.getAttribute('data-count'),10);
-    if(reduced||isNaN(target)){el.textContent=target;return}
-    if(el.dataset.animating)return;
-    el.dataset.animating='1';
-    var start=null;
-    function step(ts){
-      if(!start)start=ts;
-      var p=Math.min((ts-start)/1300,1), ease=1-Math.pow(1-p,3);
-      el.textContent=Math.round(target*ease);
-      if(p<1)requestAnimationFrame(step); else delete el.dataset.animating;
+    if(isNaN(target))return null;
+    var pad=parseInt(el.getAttribute('data-pad')||'0',10);
+    var text=String(target);
+    while(text.length<pad)text='0'+text;
+    el.setAttribute('role','img');
+    el.setAttribute('aria-label',text);
+    el.textContent='';
+    var roll=document.createElement('span');
+    roll.className='roll'; roll.setAttribute('aria-hidden','true');
+    var cols=[];
+    for(var i=0;i<text.length;i++){
+      var digit=parseInt(text.charAt(i),10);
+      var power=text.length-1-i;
+      var cycles=Math.max(1,2-power); // unités : 2 tours, dizaines : 1
+      var steps=cycles*10+digit;
+      var col=document.createElement('span'); col.className='roll-col';
+      var strip=document.createElement('span'); strip.className='roll-strip';
+      for(var n=0;n<=steps;n++){
+        var d=document.createElement('span');
+        d.textContent=String(n%10);
+        strip.appendChild(d);
+      }
+      col.appendChild(strip); roll.appendChild(col);
+      cols.push({strip:strip,steps:steps,index:i});
     }
-    requestAnimationFrame(step);
+    el.appendChild(roll);
+    var c={el:el,roll:roll,cols:cols,timers:[]};
+    counters.push(c);
+    return c;
   }
+  function clearCounterTimers(c){
+    c.timers.forEach(function(t){clearTimeout(t)}); c.timers=[];
+  }
+  function resetCounter(c){
+    clearCounterTimers(c);
+    c.roll.classList.remove('rolling');
+    c.el.classList.remove('done');
+    c.cols.forEach(function(col){
+      col.strip.style.transition='none';
+      col.strip.style.transform='translateY(0)';
+    });
+    void c.roll.offsetWidth; // force le retour à zéro avant le prochain départ
+  }
+  function settleCounter(c){ // valeur finale immédiate, sans défilement
+    clearCounterTimers(c);
+    c.roll.classList.remove('rolling');
+    c.cols.forEach(function(col){
+      col.strip.style.transition='none';
+      col.strip.style.transform='translateY('+(-col.steps)+'em)';
+    });
+  }
+  function rollCounter(c){
+    if(document.body.classList.contains('anim-off')){settleCounter(c);return}
+    resetCounter(c);
+    c.roll.classList.add('rolling');
+    c.cols.forEach(function(col){
+      var delay=col.index*110;
+      col.strip.style.transition='transform '+(1350+col.index*120)+'ms cubic-bezier(.16,1,.3,1) '+delay+'ms, filter .45s ease';
+      col.strip.style.transform='translateY('+(-col.steps)+'em)';
+    });
+    c.timers.push(setTimeout(function(){c.roll.classList.remove('rolling')},1150));
+    c.timers.push(setTimeout(function(){c.el.classList.add('done')},1500+(c.cols.length-1)*110));
+  }
+  document.querySelectorAll('.count').forEach(buildCounter);
   if('IntersectionObserver' in window){
     var cio=new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        if(e.isIntersecting)animateCount(e.target); // recompte à chaque passage
+        var c=null;
+        counters.forEach(function(x){if(x.el===e.target)c=x});
+        if(!c)return;
+        if(e.isIntersecting)rollCounter(c); // roule à chaque passage
+        else if(!document.body.classList.contains('anim-off'))resetCounter(c);
       });
     },{threshold:.4});
-    document.querySelectorAll('.count').forEach(function(el){cio.observe(el)});
+    counters.forEach(function(c){cio.observe(c.el)});
+  }else{
+    counters.forEach(settleCounter);
   }
 
   // Barre de progression de lecture + parallaxe douce de l'image hero (desktop)
@@ -798,7 +922,13 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     },{threshold:.2}).observe(hero);
   }
   document.addEventListener('visibilitychange',function(){
-    if(!document.hidden)replayHero();
+    if(!document.hidden){
+      replayHero();
+      counters.forEach(function(c){
+        var r=c.el.getBoundingClientRect();
+        if(r.bottom>0&&r.top<window.innerHeight)rollCounter(c);
+      });
+    }
   });
 
   // Bouton Animations : coupure / reprise manuelle
@@ -807,7 +937,15 @@ h2{font-size:clamp(29px,8.6vw,68px);max-width:100%;overflow-wrap:break-word;text
     var off=document.body.classList.toggle('anim-off');
     toggle.setAttribute('aria-pressed',String(!off));
     toggle.textContent=off?'Animations : non':'✦ Animations : oui';
-    if(!off)replayHero();
+    if(off){
+      counters.forEach(settleCounter); // chiffres figés sur leur valeur finale
+    }else{
+      replayHero();
+      counters.forEach(function(c){
+        var r=c.el.getBoundingClientRect();
+        if(r.bottom>0&&r.top<window.innerHeight)rollCounter(c);
+      });
+    }
   });
 
   // Bouton « Revenir au début » : défilement doux, instantané si les
